@@ -1,0 +1,20 @@
+Six-hour run: seed 0, outage (7200, 9600)
+
+Phase     Policy    correct %  wrong %  error %  origin req/s  peak req/s
+--------  --------  ---------  -------  -------  ------------  ----------
+steady    ttl_30m   72.2       27.8     0.0      9.4           24        
+          ttl_180m  72.1       27.9     0.0      9.4           24        
+          shopper   83.9       12.6     3.4      7.5           18        
+          oracle    85.6       9.5      4.9      7.5           19        
+outage    ttl_30m   38.8       47.1     14.1     0.2           11        
+          ttl_180m  39.3       60.7     0.0      0.2           10        
+          shopper   40.1       35.1     24.8     1.0           6         
+          oracle    40.1       16.1     43.7     1.0           8         
+recovery  ttl_30m   35.3       28.8     35.9     0.7           87        
+          ttl_180m  43.5       56.5     0.0      0.8           70        
+          shopper   82.8       12.3     4.9      7.4           19        
+          oracle    83.7       9.3      7.1      7.4           17        
+late      ttl_30m   30.7       38.2     31.1     0.8           73        
+          ttl_180m  37.7       57.1     5.2      0.8           75        
+          shopper   85.3       9.9      4.8      7.5           18        
+          oracle    86.1       9.2      4.7      7.5           18        
