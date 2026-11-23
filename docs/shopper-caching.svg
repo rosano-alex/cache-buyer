@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 1100" width="880" height="1100" role="img"
+     aria-label="A request flows down through the survival model, the purchase rule and the confidence ceiling; refresh outcomes train the model and origin health sets the price, so no timer is needed."
+     font-family="Helvetica, Arial, sans-serif" font-size="11" style="color:#1f2937">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+    </marker>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2e86c1"/>
+    </marker>
+  </defs>
+  <rect width="880" height="1100" fill="#ffffff"/>
+
+  <text x="40" y="40" font-size="17" font-weight="bold">Shopper caching</text>
+  <text x="40" y="60" font-size="12" fill="#6b7280">Every refresh is a purchase, every served value is a bet. One model, one price, one rule, one ceiling. No TTL anywhere.</text>
+
+  <!-- ===== left column: the request path ===== -->
+
+  <!-- request -->
+  <rect x="40" y="100" width="380" height="56" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  <text x="230" y="124" text-anchor="middle" font-size="12" font-weight="bold">request for key k</text>
+  <text x="230" y="142" text-anchor="middle" fill="#6b7280">the cache looks up the entry</text>
+
+  <line x1="230" y1="156" x2="230" y2="200" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="240" y="182" fill="#6b7280">entry found</text>
+
+  <!-- 1 survival model -->
+  <rect x="40" y="200" width="380" height="180" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  <text x="54" y="222" font-size="13" font-weight="bold">1 · survival model</text>
+  <text x="54" y="242" fill="#6b7280">inputs, all from the entry's own history:</text>
+  <text x="54" y="260">age since validated · age since attested Last-Modified</text>
+  <text x="54" y="276">last 3 change gaps · unchanged streak · request rate</text>
+  <text x="54" y="292">class · time of day</text>
+  <text x="54" y="320" font-size="12" font-weight="bold">output: P(changed since validated)</text>
+  <text x="54" y="338" fill="#6b7280">a small MLP, retrained online every 30 s;</text>
+  <text x="54" y="353" fill="#6b7280">attested time is what separates "old but stable" from "old and due"</text>
+
+  <line x1="230" y1="380" x2="230" y2="440" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="240" y="414">P(changed)</text>
+
+  <!-- 3 purchase rule -->
+  <rect x="40" y="440" width="380" height="190" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  <text x="54" y="462" font-size="13" font-weight="bold">3 · purchase rule</text>
+  <text x="54" y="486" font-size="12">value = P(changed) × (1 + rate × refresh interval)</text>
+  <text x="54" y="503" fill="#6b7280">the wrong responses this refresh would prevent</text>
+  <text x="54" y="530" font-size="12" font-weight="bold">buy a refresh if value &gt; price × ξ</text>
+  <text x="54" y="548" fill="#6b7280">ξ: log-normal jitter, so nodes never buy in sync</text>
+  <text x="54" y="572">wait for the result only if P(changed) ≥ 0.9 and the origin is up;</text>
+  <text x="54" y="587">otherwise serve now and refresh behind</text>
+  <text x="54" y="610" fill="#6b7280">XFetch is the special case where the hazard is a step at expiry</text>
+
+  <line x1="230" y1="630" x2="230" y2="690" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="240" y="664">P(changed)</text>
+
+  <!-- 4 ceiling -->
+  <rect x="40" y="690" width="380" height="170" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  <text x="54" y="712" font-size="13" font-weight="bold">4 · confidence ceiling</text>
+  <text x="54" y="736" font-size="12" font-weight="bold">serve if P(changed) &lt; ceiling[class]</text>
+  <text x="54" y="754">volatile 0.80 · normal 0.95 · static 0.995</text>
+  <text x="54" y="770" fill="#6b7280">authorization data 0.01, fails closed</text>
+  <text x="54" y="796">a year unchanged: served through an outage</text>
+  <text x="54" y="812">changes every minute: refused after a few, whatever its age</text>
+  <text x="54" y="836" fill="#6b7280">cover is bounded by uncertainty, not by a clock</text>
+
+  <line x1="130" y1="860" x2="130" y2="920" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="138" y="894" fill="#6b7280">below</text>
+  <line x1="330" y1="860" x2="330" y2="920" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="338" y="894" fill="#6b7280">at or above</text>
+
+  <rect x="40" y="920" width="180" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  <text x="130" y="941" text-anchor="middle" font-size="12" font-weight="bold">serve the entry</text>
+  <text x="130" y="958" text-anchor="middle" fill="#6b7280">1% re-validated at random</text>
+  <rect x="240" y="920" width="180" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  <text x="330" y="941" text-anchor="middle" font-size="12" font-weight="bold">error</text>
+  <text x="330" y="958" text-anchor="middle" fill="#6b7280">or a labelled degraded response</text>
+
+  <!-- ===== right column: the origin side ===== -->
+
+  <!-- 2 price controller -->
+  <rect x="500" y="440" width="300" height="150" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  <text x="514" y="462" font-size="13" font-weight="bold">2 · price controller, at the origin</text>
+  <text x="514" y="478" fill="#6b7280">runs once a second</text>
+  <text x="514" y="500">on calls:  price ×= e^(0.6 · (1 − success rate))</text>
+  <text x="571" y="516">price ×= e^(0.5 · (utilisation − target))</text>
+  <text x="514" y="532">on silence: price ×= e^(−0.05)</text>
+  <text x="514" y="556" fill="#6b7280">one number for the whole fleet;</text>
+  <text x="514" y="571" fill="#6b7280">the only incident dial</text>
+
+  <!-- origin -->
+  <rect x="500" y="640" width="300" height="90" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  <text x="650" y="664" text-anchor="middle" font-size="12" font-weight="bold">origin</text>
+  <text x="650" y="682" text-anchor="middle">returns value · version · Last-Modified</text>
+  <text x="650" y="701" text-anchor="middle" fill="#6b7280">single-flight and hard purge for erasure stay;</text>
+  <text x="650" y="716" text-anchor="middle" fill="#6b7280">everything else is model, price, rule, ceiling</text>
+
+  <!-- lane -->
+  <rect x="500" y="780" width="300" height="60" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  <text x="650" y="803" text-anchor="middle" font-size="12" font-weight="bold">lane: 15 refreshes / s</text>
+  <text x="650" y="821" text-anchor="middle" fill="#6b7280">highest value first; the rest wait for a cheaper tick</text>
+
+  <!-- buy: rule -> lane -->
+  <path d="M420,600 H460 V810 H500" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="438" y="594" font-size="12" font-weight="bold">buy</text>
+
+  <!-- lane -> origin -->
+  <line x1="650" y1="780" x2="650" y2="730" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="658" y="759">refresh</text>
+
+  <!-- origin -> price -->
+  <line x1="650" y1="640" x2="650" y2="590" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="658" y="619" fill="#6b7280">calls · failures · utilisation</text>
+
+  <!-- miss: request -> origin -->
+  <path d="M420,128 H855 V700 H800" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="640" y="119" text-anchor="middle" font-size="12" font-weight="bold">no entry</text>
+  <text x="640" y="144" text-anchor="middle" fill="#6b7280">fetch synchronously; a miss is never price-gated</text>
+
+  <!-- feedback 1: refresh outcome -> model (accent) -->
+  <path d="M800,665 H830 V190 H300 V200" fill="none" stroke="#2e86c1" stroke-width="2" marker-end="url(#arrow-accent)"/>
+  <text x="565" y="170" text-anchor="middle" fill="#2e86c1" font-size="12" font-weight="bold">refresh outcome, changed or unchanged: a free training label</text>
+  <text x="565" y="184" text-anchor="middle" fill="#2e86c1">no pipeline, no annotation; an unchanged refresh is a censored observation at that age</text>
+
+  <!-- feedback 2: price -> purchase rule (accent) -->
+  <path d="M500,515 H420" fill="none" stroke="#2e86c1" stroke-width="2" marker-end="url(#arrow-accent)"/>
+  <text x="460" y="506" text-anchor="middle" fill="#2e86c1" font-size="12" font-weight="bold">price</text>
+  <text x="460" y="530" text-anchor="middle" fill="#2e86c1">header or</text>
+  <text x="460" y="543" text-anchor="middle" fill="#2e86c1">gossip</text>
+
+  <!-- footer -->
+  <line x1="40" y1="1010" x2="840" y2="1010" stroke="#e5e7eb"/>
+  <text x="40" y="1034" font-size="12" font-weight="bold">What falls out, that a TTL cannot give</text>
+  <text x="40" y="1054" fill="#6b7280">staleness SLI without ground truth = Σ P(changed) over served responses, checked against the exploration refreshes</text>
+  <text x="40" y="1070" fill="#6b7280">confidence runway = Σ rate × P(changed at t+T), the cliff forecast  ·  recovery ramp = the price's decay rate  ·  one dial to watch and override</text>
+</svg>
