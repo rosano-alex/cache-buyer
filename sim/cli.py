@@ -1,4 +1,4 @@
-"""python -m sim  (or: shopper-sim)
+"""python -m sim  (or: buyer-sim)
 
   default   six-hour scenario with a 40-minute outage at the two-hour mark
   --quick   three-hour scenario, outage at the one-hour mark
@@ -15,16 +15,16 @@ from .charts import bucket_mean, bucket_share, line_chart
 from .report import SWEEP_COLUMNS, format_table, phase_table, write_timeseries
 from .run import Result, Scenario, run_policy
 
-POLICIES = ("ttl_30m", "ttl_180m", "shopper", "oracle")
+POLICIES = ("ttl_30m", "ttl_180m", "buyer", "oracle")
 
 SWEEP_POINTS = [
     ("ttl, soft x 2", "ttl_30m", dict(soft_scale=2.0)),
-    ("shopper, target 0.2", "shopper", dict(target=0.2)),
+    ("buyer, target 0.2", "buyer", dict(target=0.2)),
     ("ttl, soft x 1", "ttl_30m", dict(soft_scale=1.0)),
-    ("shopper, target 0.3", "shopper", dict(target=0.3)),
+    ("buyer, target 0.3", "buyer", dict(target=0.3)),
     ("oracle, target 0.3", "oracle", dict(target=0.3)),
     ("ttl, soft x 0.5", "ttl_30m", dict(soft_scale=0.5)),
-    ("shopper, target 0.5", "shopper", dict(target=0.5)),
+    ("buyer, target 0.5", "buyer", dict(target=0.5)),
     ("ttl, soft x 0.25", "ttl_30m", dict(soft_scale=0.25)),
 ]
 
@@ -59,9 +59,9 @@ def scenario_run(sc: Scenario, out: Path, policies: tuple[str, ...]) -> list[Res
     line_chart(out / "error_share.svg", "Share of requests answered with an error, %",
                {r.policy: bucket_share(r.error, r.correct, r.wrong, r.error, bucket=bucket) for r in results},
                seconds_per_point=bucket, shade=shade, y_label=f"y: %; {hours}")
-    priced = [r for r in results if r.price is not None and r.policy == "shopper"]
+    priced = [r for r in results if r.price is not None and r.policy == "buyer"]
     if priced:
-        line_chart(out / "price.svg", "Shopper: shared origin price (refresh bought when P(changed) exceeds price x Exp(1))",
+        line_chart(out / "price.svg", "buyer: shared origin price (refresh bought when P(changed) exceeds price x Exp(1))",
                    {r.policy: bucket_mean(r.price, bucket) for r in priced},
                    seconds_per_point=bucket, shade=shade, y_label="y: price (log); x: 6 h", log_y=True)
     return results
@@ -81,7 +81,7 @@ def sweep_run(sc: Scenario, out: Path) -> None:
 
 
 def main(argv: list[str] | None = None) -> None:
-    ap = argparse.ArgumentParser(prog="shopper-sim", description=__doc__,
+    ap = argparse.ArgumentParser(prog="buyer-sim", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--quick", action="store_true", help="three-hour run, outage at 1 h")
     ap.add_argument("--sweep", action="store_true", help="steady-state Pareto sweep instead of the outage scenario")

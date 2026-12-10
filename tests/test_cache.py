@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from shopper import CacheConfig, PriceController, ShopperCache
+from buyer import CacheConfig, PriceController, buyerCache
 
 from conftest import DictOrigin, FixedPredictor
 
@@ -9,7 +9,7 @@ from conftest import DictOrigin, FixedPredictor
 def make(p=0.1, price=1.0, origin=None, **cfg):
     origin = origin or DictOrigin({k: (f"v{k}", 1, 0.0) for k in range(100)})
     config = CacheConfig(ceilings=[0.95], **cfg)
-    cache = ShopperCache(origin, FixedPredictor(p), PriceController(capacity=25, initial=price),
+    cache = buyerCache(origin, FixedPredictor(p), PriceController(capacity=25, initial=price),
                          n_classes=1, class_of=lambda k: 0, config=config, seed=0)
     return cache, origin
 
@@ -102,5 +102,5 @@ def test_staleness_and_runway_are_estimates():
 
 def test_ceilings_must_match_classes():
     with pytest.raises(ValueError):
-        ShopperCache(DictOrigin({}), FixedPredictor(0.1), PriceController(25), n_classes=2,
+        buyerCache(DictOrigin({}), FixedPredictor(0.1), PriceController(25), n_classes=2,
                      class_of=lambda k: 0, config=CacheConfig(ceilings=[0.9]))

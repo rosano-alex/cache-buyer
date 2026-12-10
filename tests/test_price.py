@@ -1,6 +1,6 @@
 import math
 
-from shopper.price import PriceController
+from buyer.price import PriceController
 
 
 def test_failures_push_price_up_and_origin_down():

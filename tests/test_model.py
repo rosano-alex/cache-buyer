@@ -1,9 +1,9 @@
 import numpy as np
 import pytest
 
-from shopper import features
-from shopper.model import SurvivalModel
-from shopper.table import EntryTable
+from buyer import features
+from buyer.model import SurvivalModel
+from buyer.table import EntryTable
 
 
 def test_prior_before_fit_grows_with_age():

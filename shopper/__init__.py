@@ -1,6 +1,6 @@
-"""Shopper caching: a survival model, a price, a purchase rule and a ceiling in place of TTLs."""
+"""buyer caching: a survival model, a price, a purchase rule and a ceiling in place of TTLs."""
 
-from .cache import CacheConfig, FetchResult, Origin, Served, ShopperCache
+from .cache import CacheConfig, FetchResult, Origin, Served, buyerCache
 from .model import Predictor, SurvivalModel
 from .price import PriceController
 from .table import EntryTable
@@ -13,6 +13,6 @@ __all__ = [
     "Predictor",
     "PriceController",
     "Served",
-    "ShopperCache",
+    "buyerCache",
     "SurvivalModel",
 ]

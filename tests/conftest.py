@@ -1,6 +1,6 @@
 import numpy as np
 
-from shopper import FetchResult
+from buyer import FetchResult
 
 
 class FixedPredictor:

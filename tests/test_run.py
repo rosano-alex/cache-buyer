@@ -37,8 +37,8 @@ def test_ttl_run_has_no_price():
     assert r.price is None and len(r.t) == 300
 
 
-def test_shopper_run_reports_price_inside_bounds():
-    r = run_policy("shopper", small())
+def test_buyer_run_reports_price_inside_bounds():
+    r = run_policy("buyer", small())
     assert r.price is not None
     assert np.all((r.price >= 1e-3) & (r.price <= 1e4))
 

@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from shopper import CacheConfig, PriceController, ShopperCache, SurvivalModel
+from buyer import CacheConfig, PriceController, buyerCache, SurvivalModel
 
 from .oracle import OraclePredictor
 from .origin import SimOrigin
@@ -71,7 +71,7 @@ def build_policy(name: str, world: World, origin: SimOrigin, sc: Scenario, *, so
         grace = 180 * 60.0 if name == "ttl_180m" else 1800.0
         soft = tuple(s * soft_scale for s in (30.0, 300.0, 3600.0))
         return TTLStack(world, origin, soft=soft, grace=grace, seed=sc.seed + 2)
-    if name == "shopper":
+    if name == "buyer":
         model = SurvivalModel(3, prior_mean_interval=sc.world.class_mean, train_every=30.0, seed=sc.seed)
     elif name == "oracle":
         model = OraclePredictor(world)
@@ -79,7 +79,7 @@ def build_policy(name: str, world: World, origin: SimOrigin, sc: Scenario, *, so
         raise ValueError(name)
     price = PriceController(capacity=sc.capacity, target=target)
     cfg = CacheConfig(ceilings=CEILINGS, lane_width=15)
-    return ShopperCache(origin, model, price, n_classes=3,
+    return buyerCache(origin, model, price, n_classes=3,
                         class_of=lambda k: int(world.cls[k]), config=cfg, seed=sc.seed + 3)
 
 

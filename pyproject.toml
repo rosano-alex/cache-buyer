@@ -1,5 +1,5 @@
 [project]
-name = "cache-shopper"
+name = "cache-buyer"
 version = "0.1.0"
 description = "Replace fixed TTLs with a learned survival model, a congestion price, a purchase rule and a confidence ceiling."
 readme = "README.md"
@@ -11,7 +11,7 @@ dependencies = [
 ]
 
 [project.scripts]
-shopper-sim = "sim.cli:main"
+buyer-sim = "sim.cli:main"
 
 [dependency-groups]
 dev = ["pytest>=8"]
@@ -21,7 +21,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["shopper", "sim"]
+packages = ["buyer", "sim"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -12,7 +12,7 @@ from collections import deque
 
 import numpy as np
 
-from shopper import Served
+from buyer import Served
 
 from .origin import SimOrigin
 from .world import World

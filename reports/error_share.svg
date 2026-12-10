@@ -28,7 +28,7 @@
 <rect x="154" y="286" width="10" height="10" fill="#e67e22"/>
 <text x="168" y="295">ttl_180m</text>
 <rect x="256" y="286" width="10" height="10" fill="#2e86c1"/>
-<text x="270" y="295">shopper</text>
+<text x="270" y="295">buyer</text>
 <rect x="350" y="286" width="10" height="10" fill="#7f8c8d"/>
 <text x="364" y="295">oracle</text>
 </svg>

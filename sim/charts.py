@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-COLORS = {"ttl_30m": "#c0392b", "ttl_180m": "#e67e22", "shopper": "#2e86c1", "oracle": "#7f8c8d"}
+COLORS = {"ttl_30m": "#c0392b", "ttl_180m": "#e67e22", "buyer": "#2e86c1", "oracle": "#7f8c8d"}
 
 
 def bucket_share(num: np.ndarray, *parts: np.ndarray, bucket: int = 10) -> np.ndarray:

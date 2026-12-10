@@ -70,7 +70,7 @@ class TickStats:
     p_sum: float = 0.0
 
 
-class ShopperCache:
+class buyerCache:
     def __init__(
         self,
         origin: Origin,

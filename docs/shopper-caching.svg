@@ -11,7 +11,7 @@
   </defs>
   <rect width="880" height="1100" fill="#ffffff"/>
 
-  <text x="40" y="40" font-size="17" font-weight="bold">Shopper caching</text>
+  <text x="40" y="40" font-size="17" font-weight="bold">buyer caching</text>
   <text x="40" y="60" font-size="12" fill="#6b7280">Every refresh is a purchase, every served value is a bet. One model, one price, one rule, one ceiling. No TTL anywhere.</text>
 
   <!-- ===== left column: the request path ===== -->

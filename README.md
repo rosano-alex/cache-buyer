@@ -1,4 +1,4 @@
-# cache-shopper
+# cache-buyer
 
 Replace fixed TTLs with a learned expiration model and cost-based choice.
 
@@ -9,7 +9,7 @@ stale-if-error, XFetch, jitter, circuit breaker) is a patch over one of the two,
 and each patch leaks somewhere: at the expiry cliff, at recovery, or by masking
 the outage it is covering.
 
-Shopper caching answers both questions directly and deletes every timer.
+buyer caching answers both questions directly and deletes every timer.
 
 1. **A survival model instead of a deadline.** A small network, trained
    continuously on the cache's own refresh outcomes, gives each entry
@@ -33,12 +33,12 @@ cache does the same with each key.
 The full design, including what replaces what and the open problems, is in
 [docs/smarter-caching-proposal.pdf](docs/smarter-caching-proposal.pdf).
 
-![How a request moves through shopper caching](docs/shopper-caching.svg)
+![How a request moves through buyer caching](docs/buyer-caching.svg)
 
 ## Layout
 
 ```
-shopper/   the library
+buyer/   the library
   table.py         array-backed entry store with per-key change history
   features.py      feature vector for the survival model
   model.py         online MLP hazard model (scikit-learn, partial_fit)
@@ -50,7 +50,7 @@ sim/               the simulation
   ttl_stack.py     the baseline: soft/hard TTL, SWR, SIE, XFetch, jitter, circuit breaker
   oracle.py        P(changed) from the true hazard: the ceiling a perfect model could reach
   run.py           runs a policy through a scenario and scores every response
-  cli.py           shopper-sim entry point
+  cli.py           buyer-sim entry point
 reports/           tables and charts from the runs below
 tests/             unit tests for the library
 ```
@@ -59,9 +59,9 @@ tests/             unit tests for the library
 
 ```bash
 uv sync
-uv run shopper-sim            # six-hour scenario, 40-minute outage at 2 h  (~30 s)
-uv run shopper-sim --quick    # three-hour scenario, outage at 1 h
-uv run shopper-sim --sweep    # two-hour steady-state Pareto sweep, no outage
+uv run buyer-sim            # six-hour scenario, 40-minute outage at 2 h  (~30 s)
+uv run buyer-sim --quick    # three-hour scenario, outage at 1 h
+uv run buyer-sim --sweep    # two-hour steady-state Pareto sweep, no outage
 uv run pytest
 ```
 
@@ -71,7 +71,7 @@ Outputs land in `reports/`: `full_results.txt`, `sweep_results.txt`,
 ## Use the library
 
 ```python
-from shopper import CacheConfig, FetchResult, PriceController, ShopperCache, SurvivalModel
+from buyer import CacheConfig, FetchResult, PriceController, buyerCache, SurvivalModel
 
 class MyOrigin:
     def fetch(self, keys, now) -> list[FetchResult]:
@@ -83,7 +83,7 @@ def class_of(key) -> int:
 
 model = SurvivalModel(n_classes=3, prior_mean_interval=[120, 1200, 21600])
 price = PriceController(capacity=25, target=0.3)
-cache = ShopperCache(
+cache = buyerCache(
     MyOrigin(), model, price,
     n_classes=3, class_of=class_of,
     config=CacheConfig(ceilings=[0.80, 0.95, 0.995], lane_width=15),
@@ -130,7 +130,7 @@ Four policies run on identical random streams:
   single-flight, XFetch, jitter, circuit breaker (20-call window, 50 percent
   threshold, 30 s open, 5 probes).
 - `ttl_180m`: the same with a 3-hour grace, so no cliff inside the outage.
-- `shopper`: the design above, a two-layer MLP (32 × 32) trained online every
+- `buyer`: the design above, a two-layer MLP (32 × 32) trained online every
   30 s through scikit-learn's `partial_fit`.
 - `oracle`: the same policy with P(changed) computed from each key's true
   Weibull hazard and its attested last-modified time.
@@ -144,19 +144,19 @@ Phase     Policy    correct %  wrong %  error %  origin req/s  peak req/s
 --------  --------  ---------  -------  -------  ------------  ----------
 steady    ttl_30m   72.2       27.8     0.0      9.4           24        
           ttl_180m  72.1       27.9     0.0      9.4           24        
-          shopper   83.9       12.6     3.4      7.5           18        
+          buyer   83.9       12.6     3.4      7.5           18        
           oracle    85.6       9.5      4.9      7.5           19        
 outage    ttl_30m   38.8       47.1     14.1     0.2           11        
           ttl_180m  39.3       60.7     0.0      0.2           10        
-          shopper   40.1       35.1     24.8     1.0           6         
+          buyer   40.1       35.1     24.8     1.0           6         
           oracle    40.1       16.1     43.7     1.0           8         
 recovery  ttl_30m   35.3       28.8     35.9     0.7           87        
           ttl_180m  43.5       56.5     0.0      0.8           70        
-          shopper   82.8       12.3     4.9      7.4           19        
+          buyer   82.8       12.3     4.9      7.4           19        
           oracle    83.7       9.3      7.1      7.4           17        
 late      ttl_30m   30.7       38.2     31.1     0.8           73        
           ttl_180m  37.7       57.1     5.2      0.8           75        
-          shopper   85.3       9.9      4.8      7.5           18        
+          buyer   85.3       9.9      4.8      7.5           18        
           oracle    86.1       9.2      4.7      7.5           18
 ```
 
@@ -172,7 +172,7 @@ Reading the table:
   available to a better model.
 - **Outage.** The 30-minute grace hits its cliff inside the 40-minute outage
   and errors climb. The 3-hour grace serves 61 percent wrong answers because it
-  has no idea which entries are still good. The shopper cache serves the most
+  has no idea which entries are still good. The buyer cache serves the most
   correct answers of the three and sends one request per second to the dead
   origin (the exploration probes), against peaks of 11 from the TTL stack's
   breaker cycling. The oracle converts wrong answers into errors at the same
@@ -181,7 +181,7 @@ Reading the table:
   TTL stack's expired entries turn every request into a miss, the herd exceeds
   capacity, the origin collapses, failed refreshes store nothing, and the
   breaker loop holds for the remaining three hours with no operator
-  intervention. The shopper cache never expired anything, so there is no miss
+  intervention. The buyer cache never expired anything, so there is no miss
   storm; the price ramps down, the lane admits 15 refreshes per second ordered
   by value, and the cache is back to steady state within the hour at a peak of
   19 requests per second.
@@ -195,12 +195,12 @@ origin load.
 Operating point        wrong %  error %  origin req/s
 ---------------------  -------  -------  ------------
 ttl, soft x 2          44.3     0.0      6.3
-shopper, target 0.2  16.7     5.0      5.0
+buyer, target 0.2  16.7     5.0      5.0
 ttl, soft x 1          27.8     0.0      9.4
-shopper, target 0.3  12.6     3.4      7.5
+buyer, target 0.3  12.6     3.4      7.5
 oracle, target 0.3     9.5      4.9      7.5
 ttl, soft x 0.5        31.6     33.3     0.7
-shopper, target 0.5  7.1      1.6      12.5
+buyer, target 0.5  7.1      1.6      12.5
 ttl, soft x 0.25       29.3     37.2     0.7
 ```
 

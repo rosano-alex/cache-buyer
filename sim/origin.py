@@ -12,7 +12,7 @@ import math
 
 import numpy as np
 
-from shopper import FetchResult
+from buyer import FetchResult
 
 from .world import World
 

@@ -6,7 +6,7 @@ resolution-markers = [
 ]
 
 [[package]]
-name = "cache-shopper"
+name = "cache-buyer"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

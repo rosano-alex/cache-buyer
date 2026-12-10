@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from shopper import EntryTable
+from buyer import EntryTable
 
 from .world import World
 

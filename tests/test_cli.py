@@ -7,7 +7,7 @@ def test_sweep_labels_are_unique():
 
 
 def test_default_policies_are_named():
-    assert "shopper" in POLICIES and "oracle" in POLICIES
+    assert "buyer" in POLICIES and "oracle" in POLICIES
 
 
 def test_one_policy_writes_reports(tmp_path):

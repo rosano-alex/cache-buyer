@@ -1,7 +1,7 @@
 import numpy as np
 
-from shopper.features import DAY, build, n_features
-from shopper.table import EntryTable
+from buyer.features import DAY, build, n_features
+from buyer.table import EntryTable
 
 
 def make_table():

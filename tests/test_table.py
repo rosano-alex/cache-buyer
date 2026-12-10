@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from shopper.table import EntryTable
+from buyer.table import EntryTable
 
 
 def test_put_and_lookup():

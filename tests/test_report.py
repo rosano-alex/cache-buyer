@@ -19,9 +19,9 @@ def test_format_table_blanks_repeated_first_column():
 
 def test_timeseries_has_header_and_one_row_per_bucket(tmp_path):
     path = tmp_path / "ts.csv"
-    write_timeseries(path, [fake("ttl_30m"), fake("shopper", price=np.full(20, 2.0))])
+    write_timeseries(path, [fake("ttl_30m"), fake("buyer", price=np.full(20, 2.0))])
     lines = path.read_text().splitlines()
-    assert lines[0].startswith("t,ttl_30m_correct") and lines[0].endswith("shopper_price")
+    assert lines[0].startswith("t,ttl_30m_correct") and lines[0].endswith("buyer_price")
     assert len(lines) == 3
 
 

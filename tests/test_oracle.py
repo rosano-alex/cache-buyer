@@ -1,6 +1,6 @@
 import numpy as np
 
-from shopper.table import EntryTable
+from buyer.table import EntryTable
 from sim.oracle import OraclePredictor
 from sim.world import World, WorldConfig
 
