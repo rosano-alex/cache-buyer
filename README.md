@@ -2,6 +2,7 @@
 
 Replace fixed TTLs with a learned expiration model and cost-based choice.
 
+
 A TTL is a deadline standing in for two questions a cache cannot answer: *has
 this value probably changed?* and *can the origin afford to be asked?* Every
 part of the standard fallback stack (soft TTL, hard TTL, stale-while-revalidate,
