@@ -209,27 +209,6 @@ wrongly or not at all as the TTL stack. The TTL stack at soft × 0.5 and × 0.25
 pushed its own refresh load past origin capacity at warm-up and never
 recovered, which is the same loop as the recovery phase above.
 
-## What the simulation does not show
-
-- One node, not a fleet. Fleet-shared pricing is argued, not measured.
-- A synthetic workload with Weibull change processes. Real change processes
-  have regime shifts (deploys, campaigns) that the model will underpredict
-  until retrained; the exploration budget and write-event jumps are the
-  mitigations, and they are not tested here.
-- A two-layer MLP via scikit-learn, trained every 30 seconds. A sequence model
-  over the gap history, trained every few minutes on a production trace, is the
-  intended production form.
-- The confidence ceilings trade wrong answers for errors. Whether an error is
-  better than a probably-wrong answer is a per-class product decision.
-- The origin model is one capacity and one collapse rule. It is harsher on
-  herds than a real origin with autoscaling and gentler than one with lock
-  contention.
-- The anomaly head (probation promotion) and multi-tier pass-through are
-  designed in the proposal, not simulated.
-- The world's class shares and Zipf exponent are not fixed by the proposal, so
-  absolute percentages here differ from the proposal's tables. The baseline
-  here churns harder (28 percent wrong at steady state against 14 percent in
-  the proposal); the relative results are the same in every phase.
 
 ## Rollout
 
